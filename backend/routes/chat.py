@@ -1,14 +1,22 @@
+"""This module defines the main FastAPI app for handling chatbot interactions."""
+
+__copyright__ = "Copyright 2025, Ignat Mamedov"
+__author__ = "Ignat Mamedov"
+__email__ = "studentignat@gmail.com"
+
+
 import os
 
+from openai import OpenAI
 from dotenv import load_dotenv
 from fastapi import FastAPI, Body, Request, status
-from openai import OpenAI
 
-from controllers.chat_controller import add_message, get_chat_history, clear_history
-from errors.response import create_response_error, register_error_handlers
-from middleware import SessionCheck
+
 from models import Role
 from schemas import QueryResponse
+from middleware import SessionCheck
+from controllers.chat_controller import add_message, get_chat_history, clear_history
+from errors.response import create_response_error, register_error_handlers
 
 load_dotenv()
 
@@ -20,6 +28,15 @@ client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 @chat.post("/query", response_model=QueryResponse)
 async def query(request: Request, question: str = Body(..., embed=True)):
+    """Receive a user's question, get a response from OpenAI, and return the answer.
+
+    :param request: The HTTP request containing session context and JWT payload
+    :type request: Request
+    :param question: The user's question input
+    :type question: str
+    :return: A dictionary containing the assistant's answer and the session ID
+    :rtype: dict
+    """
     session_id = request.state.jwt_payload.get("session_id")
     question = question.strip()
     if not question:
@@ -45,6 +62,13 @@ async def query(request: Request, question: str = Body(..., embed=True)):
 
 @chat.post("/clear", status_code=status.HTTP_204_NO_CONTENT)
 async def clear(request: Request) -> None:
+    """Clear the chat history for the current session.
+
+    :param request: The HTTP request containing session context
+    :type request: Request
+    :return: Empty response with HTTP 204 status
+    :rtype: None
+    """
     session_id = request.state.jwt_payload.get("session_id")
 
     try:
@@ -52,4 +76,3 @@ async def clear(request: Request) -> None:
     except KeyError:
         create_response_error(404, "Session not found")
     return
-
