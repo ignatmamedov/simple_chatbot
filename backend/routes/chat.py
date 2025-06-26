@@ -42,8 +42,11 @@ async def query(request: Request, question: str = Body(..., embed=True)):
     if not question:
         return {"answer": "Please ask a question!", "session_id": session_id}
 
-    add_message(session_id, Role.USER, question)
-    history = get_chat_history(session_id)
+    try:
+        add_message(session_id, Role.USER, question)
+        history = get_chat_history(session_id)
+    except KeyError as e:
+        return create_response_error(404, str(e))
 
     try:
         response = client.chat.completions.create(
