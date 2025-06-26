@@ -7,7 +7,7 @@ __email__ = "studentignat@gmail.com"
 
 import os
 
-from openai import OpenAI
+from openai import AzureOpenAI
 from dotenv import load_dotenv
 from fastapi import FastAPI, Body, Request, status
 
@@ -23,7 +23,11 @@ load_dotenv()
 chat = FastAPI()
 chat.add_middleware(SessionCheck)
 register_error_handlers(chat)
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+client = AzureOpenAI(
+    api_key=os.getenv("AZURE_OPENAI_API_KEY"),
+    base_url=os.getenv("AZURE_OPENAI_ENDPOINT"),
+    api_version="2024-10-21",
+)
 
 
 @chat.post("/query", response_model=QueryResponse)
@@ -50,7 +54,7 @@ async def query(request: Request, question: str = Body(..., embed=True)):
 
     try:
         response = client.chat.completions.create(
-            model="gpt-3.5-turbo",
+            model="gpt-3",
             messages=history,
             temperature=0.7,
         )
@@ -64,7 +68,7 @@ async def query(request: Request, question: str = Body(..., embed=True)):
 
 
 @chat.post("/clear", status_code=status.HTTP_204_NO_CONTENT)
-async def clear(request: Request) -> None:
+async def clear(request: Request):
     """Clear the chat history for the current session.
 
     :param request: The HTTP request containing session context
@@ -77,5 +81,5 @@ async def clear(request: Request) -> None:
     try:
         clear_history(session_id)
     except KeyError:
-        create_response_error(404, "Session not found")
+        return create_response_error(404, "Session not found")
     return
