@@ -1,10 +1,13 @@
 import pytest
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+
 from errors.response import create_response_error, register_error_handlers, normalize_validation_error
 
 
 def test_create_response_error():
+    """Test that `create_response_error` returns the correct status and JSON body."""
     response = create_response_error(400, "Bad Request")
     assert response.status_code == 400
     assert response.body == b'{"code":400,"message":"Bad Request"}'
@@ -36,10 +39,18 @@ def test_create_response_error():
     ],
 )
 def test_normalize_validation_error(error_input, expected_output):
+    """Test that `normalize_validation_error` correctly maps various error types.
+
+    :param error_input: A dictionary simulating FastAPI validation error details
+    :type error_input: dict
+    :param expected_output: The expected tuple of (status_code, message)
+    :type expected_output: tuple
+    """
     assert normalize_validation_error(error_input) == expected_output
 
 
 def test_register_error_handlers_integration():
+    """Integration test for `register_error_handlers` with a real FastAPI app."""
     app = FastAPI()
     register_error_handlers(app)
 
