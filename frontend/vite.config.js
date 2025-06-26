@@ -9,4 +9,8 @@ module.exports = defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+
+  preview: {
+    allowedHosts: ['sherpachatbot-frontend.onrender.com'],
+  },
 });
