@@ -7,10 +7,18 @@ __email__ = "studentignat@gmail.com"
 
 import uvicorn
 from fastapi import FastAPI
+from starlette.middleware.cors import CORSMiddleware
 
 from routes import auth, chat
 
 app = FastAPI(title="Public API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 api = FastAPI()
 api.mount("/auth", auth)
