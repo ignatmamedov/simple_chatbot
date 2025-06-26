@@ -1,7 +1,4 @@
-"""This is the main entry point for the chatbot FastAPI application.
-
-It mounts authentication and chat routes under the /api path.
-"""
+"""This is the main entry point for the chatbot FastAPI application."""
 
 __copyright__ = "Copyright 2025, Ignat Mamedov"
 __author__ = "Ignat Mamedov"
