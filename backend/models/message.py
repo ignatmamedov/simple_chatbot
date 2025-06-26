@@ -4,8 +4,8 @@ import time
 
 
 class Role(str, Enum):
-    ASSISTANT = "ASSISTANT"
-    USER = "USER"
+    ASSISTANT = "assistant"
+    USER = "user"
 
 
 class Message(BaseModel):
