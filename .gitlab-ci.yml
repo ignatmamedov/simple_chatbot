@@ -32,15 +32,10 @@ publish:
   before_script:
     - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
   script:
-    - docker build -f backend/Dockerfile \
-      -t "$DOCKERHUB_USERNAME/$DOCKERHUB_REPO:backend" \
-      ./backend
+    - docker build -f backend/Dockerfile -t "$DOCKERHUB_USERNAME/$DOCKERHUB_REPO:backend" ./backend
     - docker push "$DOCKERHUB_USERNAME/$DOCKERHUB_REPO:backend"
 
-    - docker build -f frontend/Dockerfile \
-      --build-arg VITE_API_BASE="$VITE_API_BASE" \
-      -t "$DOCKERHUB_USERNAME/$DOCKERHUB_REPO:frontend" \
-      ./frontend
+    - docker build -f frontend/Dockerfile --build-arg VITE_API_BASE="$VITE_API_BASE" -t "$DOCKERHUB_USERNAME/$DOCKERHUB_REPO:frontend" ./frontend
     - docker push "$DOCKERHUB_USERNAME/$DOCKERHUB_REPO:frontend"
   
   rules:
