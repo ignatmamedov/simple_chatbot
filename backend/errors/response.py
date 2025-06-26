@@ -11,11 +11,11 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _validation_error_handler(request: Request, exc: RequestValidationError):
         first = exc.errors()[0]
-        code, message = _normalize_validation_error(first)
+        code, message = normalize_validation_error(first)
         return create_response_error(code, message)
 
 
-def _normalize_validation_error(err: dict[str, object]) -> tuple[int, str]:
+def normalize_validation_error(err: dict[str, object]) -> tuple[int, str]:
     err_type: str = err.get("type", "unknown")  # type: ignore[assignment]
     message: str = err.get("msg", "Validation error")  # type: ignore[assignment]
     loc = err.get("loc", [])

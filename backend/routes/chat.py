@@ -1,4 +1,3 @@
-
 import os
 
 from dotenv import load_dotenv
@@ -9,6 +8,7 @@ from controllers.chat_controller import add_message, get_chat_history, clear_his
 from errors.response import create_response_error, register_error_handlers
 from middleware import SessionCheck
 from models import Role
+from schemas import QueryResponse
 
 load_dotenv()
 
@@ -18,13 +18,13 @@ register_error_handlers(chat)
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 
-@chat.post("/query")
+@chat.post("/query", response_model=QueryResponse)
 async def query(request: Request, question: str = Body(..., embed=True)):
+    session_id = request.state.jwt_payload.get("session_id")
     question = question.strip()
     if not question:
-        return {"error": "Ask something!"}
+        return {"answer": "Please ask a question!", "session_id": session_id}
 
-    session_id = request.state.jwt_payload.get("session_id")
     add_message(session_id, Role.USER, question)
     history = get_chat_history(session_id)
 
