@@ -1,5 +1,6 @@
 stages:
   - lint_and_test
+  - publish
 
 lint_and_test:
   stage: lint_and_test
@@ -19,3 +20,25 @@ lint_and_test:
       when: always
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"'
       when: always
+
+publish:
+  stage: publish
+  image: docker:24-cli
+  services:
+    - docker:24-dind
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+    DOCKERHUB_REPO: $CI_PROJECT_NAME
+  before_script:
+    - echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+  script:
+    - docker build -f backend/Dockerfile \
+      -t "$DOCKERHUB_USERNAME/$DOCKERHUB_REPO:backend" \
+      ./backend
+    - docker push "$DOCKERHUB_USERNAME/$DOCKERHUB_REPO:backend"
+
+    - docker build -f frontend/Dockerfile \
+      --build-arg VITE_API_BASE="$VITE_API_BASE" \
+      -t "$DOCKERHUB_USERNAME/$DOCKERHUB_REPO:frontend" \
+      ./frontend
+    - docker push "$DOCKERHUB_USERNAME/$DOCKERHUB_REPO:frontend"
