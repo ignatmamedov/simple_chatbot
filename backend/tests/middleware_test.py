@@ -1,5 +1,6 @@
 import jwt
 import pytest
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from starlette.requests import Request
@@ -9,6 +10,13 @@ from middleware import SessionCheck
 
 @pytest.fixture
 def app(monkeypatch):
+    """Create a test FastAPI app with the `SessionCheck` middleware applied.
+
+    :param monkeypatch: Pytest fixture for dynamic patching
+    :type monkeypatch: _pytest.monkeypatch.MonkeyPatch
+    :return: A FastAPI application instance with a protected route
+    :rtype: FastAPI
+    """
     def mock_decode_token(token: str):
         if token == "valid.token":
             return {"user_id": "123"}
@@ -28,6 +36,7 @@ def app(monkeypatch):
 
 
 def test_missing_authorization_header(app):
+    """Test request with no Authorization header returns 401."""
     client = TestClient(app)
     response = client.get("/protected")
     assert response.status_code == 401
@@ -35,6 +44,7 @@ def test_missing_authorization_header(app):
 
 
 def test_wrong_authorization_format(app):
+    """Test request with wrong token format returns 401."""
     client = TestClient(app)
     response = client.get("/protected", headers={"Authorization": "Token abc"})
     assert response.status_code == 401
@@ -42,6 +52,7 @@ def test_wrong_authorization_format(app):
 
 
 def test_invalid_token(app):
+    """Test request with an invalid token returns 401."""
     client = TestClient(app)
     response = client.get("/protected", headers={"Authorization": "Bearer invalid.token"})
     assert response.status_code == 401
@@ -49,6 +60,7 @@ def test_invalid_token(app):
 
 
 def test_valid_token(app):
+    """Test request with a valid token returns 200 and includes payload."""
     client = TestClient(app)
     response = client.get("/protected", headers={"Authorization": "Bearer valid.token"})
     assert response.status_code == 200

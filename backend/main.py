@@ -1,3 +1,13 @@
+"""This is the main entry point for the chatbot FastAPI application.
+
+It mounts authentication and chat routes under the /api path.
+"""
+
+__copyright__ = "Copyright 2025, Ignat Mamedov"
+__author__ = "Ignat Mamedov"
+__email__ = "studentignat@gmail.com"
+
+
 import uvicorn
 from fastapi import FastAPI
 
