@@ -1,0 +1,16 @@
+import uvicorn
+from fastapi import FastAPI
+
+from routes import auth, chat
+
+app = FastAPI(title="Public API")
+
+api = FastAPI()
+api.mount("/auth", auth)
+api.mount("/chat", chat)
+
+app.mount("/api", api)
+
+
+if __name__ == "__main__":
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
