@@ -42,3 +42,14 @@ publish:
       -t "$DOCKERHUB_USERNAME/$DOCKERHUB_REPO:frontend" \
       ./frontend
     - docker push "$DOCKERHUB_USERNAME/$DOCKERHUB_REPO:frontend"
+  
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+      when: always
+
+  needs:
+    - job: lint_and_test
+      artifacts: false
+
